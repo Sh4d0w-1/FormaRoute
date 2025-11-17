@@ -94,18 +94,10 @@ task buildAll {
 }
 
 // Processus de ressources pour inclure le frontend build dans les ressources statiques
-processResources {
-    dependsOn buildFrontend
-    from("$frontendDir/build") {
-        into 'static'
-    }
-}
+// Note: le build du frontend n'est requis que si vous voulez servir les fichiers statiques depuis le backend
+// En développement, lancez le frontend séparément avec npm start
 
 tasks.named('test') {
     useJUnitPlatform()
-}
-
-tasks.named('bootRun') {
-    dependsOn buildFrontend
 }
 

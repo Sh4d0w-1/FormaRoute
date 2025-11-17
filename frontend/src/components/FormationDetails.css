@@ -1,0 +1,144 @@
+.FormationDetails {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.formation-main h2 {
+  color: #333;
+  margin-bottom: 1rem;
+  font-size: 1.8rem;
+}
+
+.formation-header h3 {
+  color: #667eea;
+  margin-bottom: 0.25rem;
+  font-size: 1.2rem;
+}
+
+.formation-header p {
+  color: #666;
+  margin-bottom: 1.5rem;
+}
+
+.formation-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  padding: 1.5rem;
+  background-color: #f8f9ff;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: #666;
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 1.1rem;
+  color: #333;
+  font-weight: 600;
+}
+
+.formation-description {
+  margin-bottom: 2rem;
+}
+
+.formation-description h4 {
+  color: #333;
+  margin-bottom: 0.5rem;
+}
+
+.formation-description p {
+  color: #666;
+  line-height: 1.6;
+}
+
+.alternatives-section {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid #e0e0e0;
+}
+
+.alternatives-section h3 {
+  color: #333;
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+}
+
+.alternatives-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.alternative-item {
+  padding: 1rem;
+  background-color: #f8f9ff;
+  border-radius: 6px;
+  border-left: 4px solid #667eea;
+}
+
+.alternative-item h4 {
+  color: #333;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+
+.alternative-item p {
+  color: #666;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.alternative-details {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.aides-section {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid #e0e0e0;
+}
+
+.aides-section h3 {
+  color: #333;
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+}
+
+.aides-section ul {
+  list-style: none;
+  padding: 0;
+}
+
+.aides-section li {
+  margin-bottom: 0.75rem;
+}
+
+.aides-section a {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+
+.aides-section a:hover {
+  color: #5568d3;
+  text-decoration: underline;
+}
+
