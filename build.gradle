@@ -1,0 +1,111 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.0'
+    id 'io.spring.dependency-management' version '1.1.4'
+    id 'org.flywaydb.flyway' version '10.7.1'
+}
+
+group = 'com.formaroute'
+version = '1.0.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaVersion.VERSION_17
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Spring Boot dependencies
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    
+    // Database
+    runtimeOnly 'org.postgresql:postgresql'
+    runtimeOnly 'com.h2database:h2' // Pour les tests
+    
+    // API Documentation
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.3.0'
+    
+    // Utilities
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    
+    // Testing
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:junit-jupiter'
+    testImplementation 'org.testcontainers:postgresql'
+}
+
+// Configuration Flyway pour migrations de base de données
+flyway {
+    url = project.hasProperty('db.url') ? project.property('db.url') : 'jdbc:postgresql://localhost:5432/formaroute'
+    user = project.hasProperty('db.user') ? project.property('db.user') : 'formaroute'
+    password = project.hasProperty('db.password') ? project.property('db.password') : 'formaroute'
+}
+
+// Tâches pour le frontend
+def frontendDir = "$projectDir/frontend"
+
+task installFrontend(type: Exec) {
+    inputs.dir("$frontendDir")
+    group = 'frontend'
+    description = 'Installe les dépendances npm du frontend'
+    workingDir "$frontendDir"
+    commandLine 'npm', 'install'
+}
+
+task buildFrontend(type: Exec) {
+    dependsOn installFrontend
+    inputs.dir("$frontendDir/src")
+    inputs.file("$frontendDir/package.json")
+    group = 'frontend'
+    description = 'Construit le frontend React'
+    workingDir "$frontendDir"
+    commandLine 'npm', 'run', 'build'
+}
+
+task serveFrontend(type: Exec) {
+    dependsOn installFrontend
+    group = 'frontend'
+    description = 'Lance le serveur de développement du frontend'
+    workingDir "$frontendDir"
+    commandLine 'npm', 'start'
+}
+
+// Tâche pour construire l'application complète
+task buildAll {
+    dependsOn build
+    dependsOn buildFrontend
+    group = 'build'
+    description = 'Construit le backend et le frontend'
+}
+
+// Processus de ressources pour inclure le frontend build dans les ressources statiques
+processResources {
+    dependsOn buildFrontend
+    from("$frontendDir/build") {
+        into 'static'
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.named('bootRun') {
+    dependsOn buildFrontend
+}
+
