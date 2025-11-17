@@ -1,164 +1,135 @@
-# 🚀 Prochaines Étapes - Backend FormaRoute
+Bien. Là il faut être carré, sinon vous allez marcher l’un sur l’autre et perdre du temps.
 
-Ce document détaille les étapes suivantes pour améliorer le backend FormaRoute.
-
-## ✅ Ce qui est déjà fait
-- ✅ Structure de base Spring Boot
-- ✅ API REST avec 3 endpoints principaux
-- ✅ Modèles de données (Formation, CentreFormation)
-- ✅ Services métier de base
-- ✅ Base de données H2 avec données de test
-- ✅ Calcul approximatif de distance (formule de Haversine)
+Je te fais une division **2 personnes** qui tient la route, avec des **zones de responsabilité claires**.
 
 ---
 
-## 📋 Plan de développement backend
+## 🧱 Personne A – “Core / Infra / Données”
 
-### 1. **Intégrer un service réel de calcul d'itinéraires** 🔴 PRIORITAIRE
+> Si cette personne foire, tout le reste est construit sur du sable.
 
-**Objectif** : Remplacer le calcul approximatif par un service réel (OSRM ou OpenRouteService)
+**Responsabilités principales :**
 
-#### Option A : OpenRouteService (recommandé pour commencer)
-- ✅ Gratuit avec clé API
-- ✅ Support transport public
-- ✅ Documentation complète
+1. **Base de données & données**
 
-**Étapes** :
-1. Créer une clé API sur https://openrouteservice.org/
-2. Ajouter la dépendance HTTP client (RestTemplate ou WebClient)
-3. Créer un service pour appeler l'API OpenRouteService
-4. Mettre à jour `ItineraireService`
+   - Installer / configurer **PostgreSQL**
+   - Créer le schéma `formations` (et tables annexes si besoin)
+   - Import / nettoyage des données Open Data → insertion en base
+   - Vérifier que les requêtes basiques fonctionnent (SELECT, filtres domaine/niveau)
 
-#### Option B : OSRM (plus technique)
-- ✅ Gratuit et open source
-- ❌ Nécessite un serveur à configurer
-- ❌ Pas de transport public par défaut
+2. **Intégration OpenRouteService (Itinéraires)**
 
----
+   - Créer `ItineraireService`
+   - Implémenter :
 
-### 2. **Migrer vers PostgreSQL** 🟡 IMPORTANT
+     ```java
+     getRouteInfo(latDepart, lonDepart, latArrivee, lonArrivee, mode)
+     ```
 
-**Objectif** : Passer de H2 (mémoire) à PostgreSQL (persistant)
+   - Gérer :
 
-**Étapes** :
-1. Installer PostgreSQL localement
-2. Créer la base de données `formaroute`
-3. Modifier `application.properties`
-4. Créer les scripts de migration (Flyway)
-5. Tester la migration
+     - appel HTTP
+     - mapping JSON → objet métier
+     - gestion des erreurs (timeout, 4xx/5xx)
 
----
+3. **Géocodage (GeocodageService)**
 
-### 3. **Gérer le géocodage d'adresses** 🟡 IMPORTANT
+   - Intégrer Nominatim
+   - Implémenter :
 
-**Objectif** : Convertir une adresse en coordonnées GPS
+     ```java
+     geocoderAdresse(adresse)
+     ```
 
-**Options** :
-- Nominatim (OpenStreetMap) - gratuit
-- Google Geocoding API - payant
-- MapBox Geocoding API - payant
+   - Gérer le cas “adresse non trouvée”
 
-**Étapes** :
-1. Créer un service de géocodage
-2. Ajouter un endpoint pour géocoder les adresses
-3. Utiliser le géocodage dans le formulaire de recherche
+4. **Config & infra backend**
 
----
+   - `application.yml` (DB, clés API, timeouts, profils)
+   - Wiring Spring (beans, services, repositories)
+   - S’assurer que tout démarre proprement
 
-### 4. **Améliorer la gestion des transports en commun** 🟢 MOYENNE PRIORITÉ
+5. **Tests unitaires “bas niveau”**
 
-**Objectif** : Calculer réellement les itinéraires en transport public
-
-**Options** :
-- OpenRouteService (support transports publics)
-- API locale des transports normands (si disponible)
-- API SNCF (pour les trains)
+   - Tests sur `ItineraireService`
+   - Tests sur `GeocodageService`
+   - Tests simples sur `FormationRepository` (requêtes JPA)
 
 ---
 
-### 5. **Ajouter des tests** 🟢 MOYENNE PRIORITÉ
+## ⚙️ Personne B – “API / Métier / Scénarios & Tests”
 
-**Objectif** : S'assurer que le code fonctionne correctement
+> Si cette personne bâcle, l’API sera moche, confuse, et inutilisable.
 
-**Tests à créer** :
-- Tests unitaires pour les services
-- Tests d'intégration pour les controllers
-- Tests de régression
+**Responsabilités principales :**
 
----
+1. **Conception & implémentation des endpoints**
 
-### 6. **Optimiser les requêtes** 🟢 MOYENNE PRIORITÉ
+   - `FormationController` :
 
-**Objectif** : Améliorer les performances
+     - `GET /formations` (recherche + filtres + pagination)
 
-**Améliorations** :
-- Index sur les colonnes de recherche
-- Pagination des résultats
-- Cache des résultats fréquents
-- Optimisation des requêtes JPA
+   - `ItineraireController` ou équivalent :
 
----
+     - `GET /formations/proches` (utilise ItineraireService fourni par A)
 
-### 7. **Gestion d'erreurs robuste** 🟢 MOYENNE PRIORITÉ
+   - `AlternativesController` / logiquement dans `FormationController` :
 
-**Objectif** : Gérer les erreurs de manière professionnelle
+     - `GET /alternatives`
 
-**À ajouter** :
-- Handler d'exceptions global
-- Messages d'erreur clairs
-- Logging structuré
+2. **Services métier**
 
----
+   - `FormationService` :
 
-### 8. **Ajouter la validation des données** 🟢 MOYENNE PRIORITÉ
+     - recherche par mot-clé
+     - filtres domaine/niveau
 
-**Objectif** : Valider les données d'entrée
+   - `AlternativesService` :
 
-**À ajouter** :
-- Validations sur les DTOs
-- Messages d'erreur de validation
-- Validation des coordonnées GPS
+     - même formation (autres centres)
+     - équivalentes (domaine + niveau ±1)
+     - hybrides/distancielles
 
----
+3. **Format des réponses / contrat avec le frontend**
 
-## 🎯 Par où commencer ?
+   - Définir les DTOs (objets de réponse)
+   - Garder des JSON propres, cohérents, stables
+   - Documenter les endpoints (Swagger / OpenAPI)
 
-### Phase 1 (Urgent) - Semaine 1
-1. ✅ Intégrer OpenRouteService pour le calcul d'itinéraires
-2. ✅ Migrer vers PostgreSQL
-3. ✅ Ajouter le géocodage d'adresses
+4. **Gestion des erreurs & validation**
 
-### Phase 2 (Important) - Semaine 2
-4. ✅ Améliorer la gestion des transports en commun
-5. ✅ Ajouter des tests unitaires de base
-6. ✅ Gestion d'erreurs robuste
+   - Exception handler global
+   - Codes HTTP cohérents :
 
-### Phase 3 (Améliorations) - Semaine 3+
-7. ✅ Optimisation des requêtes
-8. ✅ Validation des données
-9. ✅ Tests d'intégration complets
+     - 400 (paramètres pourris)
+     - 404 (formation introuvable)
+     - 500 (erreur interne)
 
----
+   - Validation des inputs (lat/lon, rayon, formationId, etc.)
 
-## 📚 Ressources utiles
+5. **Tests d’intégration & scénarios**
 
-- [OpenRouteService Documentation](https://openrouteservice.org/dev/#/api-docs)
-- [OSRM Documentation](http://project-osrm.org/)
-- [Spring Boot REST Documentation](https://spring.io/guides/gs/rest-service/)
-- [PostgreSQL Documentation](https://www.postgresql.org/docs/)
-- [Nominatim (Géocodage)](https://nominatim.org/release-docs/develop/api/Overview/)
+   - Tests MockMvc pour :
+
+     - `/formations`
+     - `/formations/proches`
+     - `/alternatives`
+
+   - Scénarios :
+
+     - rural avec formation trouvée
+     - trop loin → alternatives
+     - beaucoup d’options → tri par distance/durée
 
 ---
 
-## 💡 Conseils
+## 🧨 Ce qu’il ne faut surtout pas faire
 
-1. **Commencez par OpenRouteService** - Plus simple à intégrer que OSRM
-2. **Testez localement d'abord** - Ne déployez que quand ça fonctionne
-3. **Versionnez votre code** - Utilisez Git et faites des commits fréquents
-4. **Documentez vos changements** - Ajoutez des commentaires utiles
-5. **Testez avec des données réelles** - Utilisez de vraies adresses en Normandie
+- **Les deux qui touchent à tout en même temps** → conflit, régressions, perte de temps.
+- Personne A qui commence à bricoler des controllers “pour tester rapidement”.
+- Personne B qui recode du calcul de distance ou des requêtes de bas niveau au lieu d’utiliser ce que A fournit.
 
----
+Chacun a sa couche :
 
-**Bon développement ! 🚀**
-
+- A = **données + services techniques (itinéraire, géocodage, DB)**
+- B = **API REST + métier + tests d’intégration**
