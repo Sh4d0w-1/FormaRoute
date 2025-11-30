@@ -15,6 +15,8 @@ public interface FormationRepository extends JpaRepository<Formation, Long> {
     
     List<Formation> findByDomaineContainingIgnoreCase(String domaine);
     
+    List<Formation> findByDomaine(String domaine);
+    
     @Query("SELECT f FROM Formation f WHERE " +
            "LOWER(f.intitule) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            "LOWER(f.domaine) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +

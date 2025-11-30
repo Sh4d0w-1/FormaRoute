@@ -1,58 +1,61 @@
-# Gradle
-.gradle/
+# Build
 build/
-!gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-# IntelliJ IDEA
-.idea/
-*.iws
-*.iml
-*.ipr
 out/
-!**/src/main/**/out/
-!**/src/test/**/out/
+target/
+*.class
+*.jar
+*.war
+*.ear
 
-# Eclipse
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.settings/
 .classpath
 .project
-.settings/
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
-
-# NetBeans
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-
-# VS Code
-.vscode/
 
 # OS
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Frontend build
+frontend/build/
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+
+# Gradle
+.gradle/
+gradle-app.setting
+!gradle-wrapper.jar
 
 # Application
-*.log
+application-local.yml
+application-local.properties
+
+# Temporary files
+*.tmp
+*.bak
 *.swp
-*.swo
 *~
 
-# Database
-*.db
-*.sqlite
-
-# Node modules (frontend)
-frontend/node_modules/
-frontend/build/
-frontend/.env
-frontend/.env.local
-
-# Environment variables
-.env
-.env.local
-
+# Data files (optionnel - décommenter si vous ne voulez pas versionner les données)
+DataBrut/fr-en-annuaire-education.json
+DataBrut/fr-en-annuaire-education.geojson
+DataBrut/*.json
+DataBrut/*.geojson

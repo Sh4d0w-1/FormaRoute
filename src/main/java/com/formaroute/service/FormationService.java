@@ -18,6 +18,7 @@ public class FormationService {
     private final FormationRepository formationRepository;
     private final CentreFormationRepository centreRepository;
     private final ItineraireService itineraireService;
+    private final AideMobiliteService aideMobiliteService;
     
     public List<FormationDTO> rechercherFormations(String keyword) {
         List<Formation> formations = formationRepository.searchByKeyword(keyword);
@@ -125,6 +126,10 @@ public class FormationService {
         dto.setPourcentageDistanciel(formation.getPourcentageDistanciel());
         dto.setDescription(formation.getDescription());
         dto.setDuree(formation.getDuree());
+        
+        // Ajouter les aides à la mobilité pour la Normandie
+        dto.setAidesMobilite(aideMobiliteService.getAidesPourNormandie());
+        
         return dto;
     }
 }

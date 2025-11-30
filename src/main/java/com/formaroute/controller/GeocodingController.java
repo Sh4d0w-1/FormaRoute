@@ -28,7 +28,7 @@ public class GeocodingController {
             return ResponseEntity.badRequest().build();
         }
         
-        GeocodingService.Coordinates coordinates = geocodingService.geocodeAddress(address);
+        GeocodingService.Coordinates coordinates = geocodingService.geocoderAdresse(address);
         
         if (coordinates == null) {
             return ResponseEntity.notFound().build();
