@@ -63,61 +63,51 @@ public class OpenDataImportService {
      */
     @Transactional
     public ImportResult importerDepuisFichierLocal(String cheminFichier) {
+        log.info("Début de l'import depuis le fichier local: {}", cheminFichier);
+
+        File fichier = new File(cheminFichier);
+        if (!fichier.exists()) {
+            log.error("Fichier introuvable: {}", cheminFichier);
+            return new ImportResult(0, 0, "Fichier introuvable: " + cheminFichier);
+        }
+
+        long fileSize = fichier.length();
+        log.info("Taille du fichier: {} bytes ({} MB)", fileSize, fileSize / (1024 * 1024));
+
+        if (fileSize > 500L * 1024L * 1024L) { // 500 MB
+            log.warn("Fichier très volumineux ({} MB), l'import peut être long", fileSize / (1024 * 1024));
+        }
+
+        String contenu;
         try {
-            log.info("Début de l'import depuis le fichier local: {}", cheminFichier);
-            
-            File fichier = new File(cheminFichier);
-            if (!fichier.exists()) {
-                log.error("Fichier introuvable: {}", cheminFichier);
-                return new ImportResult(0, 0, "Fichier introuvable: " + cheminFichier);
-            }
-            
-            // Vérifier la taille du fichier
-            long fileSize = fichier.length();
-            log.info("Taille du fichier: {} bytes ({} MB)", fileSize, fileSize / (1024 * 1024));
-            
-            if (fileSize > 500 * 1024 * 1024) { // 500 MB
-                log.warn("Fichier très volumineux ({} MB), l'import peut prendre du temps et nécessiter plus de mémoire", 
-                        fileSize / (1024 * 1024));
-            }
-            
-            String contenu;
-            try {
-                contenu = new String(Files.readAllBytes(Paths.get(cheminFichier)));
-            } catch (OutOfMemoryError e) {
-                log.error("Mémoire insuffisante pour charger le fichier. Taille: {} MB", fileSize / (1024 * 1024));
-                return new ImportResult(0, 0, 
-                        String.format("Fichier trop volumineux pour la mémoire disponible (%d MB). " +
-                                "Essayez d'augmenter la mémoire JVM avec -Xmx2g", fileSize / (1024 * 1024)));
-            }
-            
-            ObjectMapper mapper = new ObjectMapper();
-            
-            List<Map<String, Object>> records = new ArrayList<>();
-            
-            // Détecter le format (JSON array ou GeoJSON)
+            contenu = Files.readString(Paths.get(cheminFichier));
+        } catch (IOException e) {
+            log.error("Erreur lors de la lecture du fichier: {}", e.getMessage(), e);
+            return new ImportResult(0, 0, "Erreur de lecture fichier: " + e.getMessage());
+        }
+
+        ObjectMapper mapper = new ObjectMapper();
+        List<Map<String, Object>> records = new ArrayList<>();
+
+        try {
             Object jsonData = mapper.readValue(contenu, Object.class);
             
             if (jsonData instanceof List) {
-                // Format JSON array simple
                 @SuppressWarnings("unchecked")
                 List<Map<String, Object>> jsonArray = (List<Map<String, Object>>) jsonData;
                 records = jsonArray;
             } else if (jsonData instanceof Map) {
                 @SuppressWarnings("unchecked")
                 Map<String, Object> jsonMap = (Map<String, Object>) jsonData;
-                
-                // Vérifier si c'est un GeoJSON
+
                 if ("FeatureCollection".equals(jsonMap.get("type"))) {
                     @SuppressWarnings("unchecked")
                     List<Map<String, Object>> features = (List<Map<String, Object>>) jsonMap.get("features");
                     if (features != null) {
-                        // Extraire les propriétés de chaque feature
                         for (Map<String, Object> feature : features) {
                             @SuppressWarnings("unchecked")
                             Map<String, Object> properties = (Map<String, Object>) feature.get("properties");
                             if (properties != null) {
-                                // Ajouter les coordonnées depuis geometry si disponibles
                                 @SuppressWarnings("unchecked")
                                 Map<String, Object> geometry = (Map<String, Object>) feature.get("geometry");
                                 if (geometry != null && "Point".equals(geometry.get("type"))) {
@@ -133,104 +123,98 @@ public class OpenDataImportService {
                         }
                     }
                 } else {
-                    // Autre format Map, traiter comme un seul record
                     records.add(jsonMap);
                 }
             }
-            
-            if (records.isEmpty()) {
-                log.warn("Aucun enregistrement trouvé dans le fichier");
-                return new ImportResult(0, 0, "Aucune donnée disponible dans le fichier");
-            }
-            
-            log.info("{} enregistrements trouvés dans le fichier", records.size());
-            
-            int centresCrees = 0;
-            int formationsCrees = 0;
-            int etablissementsFiltres = 0;
-            int erreurs = 0;
-            
-            // Traiter chaque enregistrement par batch pour éviter les problèmes de mémoire
-            int batchSize = 100;
-            int totalProcessed = 0;
-            
-            for (int i = 0; i < records.size(); i += batchSize) {
-                int end = Math.min(i + batchSize, records.size());
-                List<Map<String, Object>> batch = records.subList(i, end);
-                
-                log.info("Traitement du batch {}/{} ({} enregistrements)", 
-                        (i / batchSize) + 1, (records.size() + batchSize - 1) / batchSize, batch.size());
-                
-                for (Map<String, Object> recordData : batch) {
-                    try {
-                // Filtrer les établissements pertinents (formations professionnelles, apprentissage, GRETA)
+        } catch (Exception e) {
+            log.error("Erreur lors du parsing du JSON: {}", e.getMessage(), e);
+            return new ImportResult(0, 0, "Erreur de parsing JSON: " + e.getMessage());
+        }
+
+        if (records.isEmpty()) {
+            log.warn("Aucun enregistrement trouvé dans le fichier");
+            return new ImportResult(0, 0, "Aucune donnée disponible dans le fichier");
+        }
+
+        log.info("{} enregistrements trouvés dans le fichier", records.size());
+
+        int centresCrees = 0;
+        int formationsCrees = 0;
+        int etablissementsFiltres = 0;
+        int erreurs = 0;
+        int totalProcessed = 0;
+
+        for (Map<String, Object> recordData : records) {
+            try {
+                // Filtrer les établissements pertinents
                 if (!estEtablissementPertinent(recordData)) {
                     etablissementsFiltres++;
                     continue;
                 }
-                
+
                 // Convertir en OpenDataRecord
                 OpenDataRecord record = new OpenDataRecord();
                 record.setDirectFields(recordData);
-                
+
                 OpenDataFields fields = record.getFields();
-                if (fields == null) continue;
-                
+                if (fields == null) {
+                    continue;
+                }
+
                 // Créer ou récupérer le centre de formation
                 CentreFormation centre = creerOuRecupererCentre(fields);
-                if (centre == null) continue;
-                
+                if (centre == null) {
+                    continue;
+                }
+
                 if (centre.getId() == null) {
                     centre = centreRepository.save(centre);
                     centresCrees++;
                 }
-                
-                // Stocker l'ID dans une variable finale pour l'utiliser dans le lambda
+
                 final Long centreId = centre.getId();
-                
-                // Créer les formations basées sur les voies proposées
+
+                // Créer les formations basées sur l’établissement
                 List<Formation> formations = creerFormationsDepuisEtablissement(recordData, fields, centre);
                 for (Formation formation : formations) {
-                    if (formation != null) {
-                        // Vérifier si la formation existe déjà
-                        Optional<Formation> existing = formationRepository.findByIntituleContainingIgnoreCase(
-                                formation.getIntitule())
-                                .stream()
-                                .filter(f -> f.getCentre().getId().equals(centreId))
-                                .findFirst();
-                        
-                        if (existing.isEmpty()) {
-                            formationRepository.save(formation);
-                            formationsCrees++;
-                        }
-                    } catch (Exception e) {
-                        erreurs++;
-                        log.warn("Erreur lors du traitement d'un enregistrement (ignoré): {}", e.getMessage());
-                        // Continuer avec le suivant
+                    if (formation == null) {
+                        continue;
+                    }
+
+                    Optional<Formation> existing = formationRepository
+                            .findByIntituleContainingIgnoreCase(formation.getIntitule())
+                            .stream()
+                            .filter(f -> f.getCentre().getId().equals(centreId))
+                            .findFirst();
+
+                    if (existing.isEmpty()) {
+                        formationRepository.save(formation);
+                        formationsCrees++;
                     }
                 }
-                
-                totalProcessed += batch.size();
-                if (totalProcessed % 1000 == 0) {
-                    log.info("Progression: {} enregistrements traités, {} centres créés, {} formations créées", 
-                            totalProcessed, centresCrees, formationsCrees);
-                }
+
+            } catch (Exception e) {
+                erreurs++;
+                log.warn("Erreur lors du traitement d'un enregistrement (ignoré): {}", e.getMessage());
             }
-            
-            log.info("Import terminé: {} centres créés, {} formations créées ({} établissements filtrés, {} erreurs)", 
-                    centresCrees, formationsCrees, etablissementsFiltres, erreurs);
-            return new ImportResult(centresCrees, formationsCrees, 
-                    String.format("Import terminé: %d centres, %d formations (%d établissements filtrés, %d erreurs)", 
-                            centresCrees, formationsCrees, etablissementsFiltres, erreurs));
-            
-        } catch (IOException e) {
-            log.error("Erreur lors de la lecture du fichier: {}", e.getMessage(), e);
-            return new ImportResult(0, 0, "Erreur de lecture fichier: " + e.getMessage());
-        } catch (Exception e) {
-            log.error("Erreur lors de l'import depuis fichier local: {}", e.getMessage(), e);
-            return new ImportResult(0, 0, "Erreur: " + e.getMessage());
+
+            totalProcessed++;
+            if (totalProcessed % 1000 == 0) {
+                log.info("Progression: {} enregistrements traités, {} centres créés, {} formations créées",
+                        totalProcessed, centresCrees, formationsCrees);
+            }
         }
+
+        log.info("Import terminé: {} centres créés, {} formations créées ({} établissements filtrés, {} erreurs)",
+                centresCrees, formationsCrees, etablissementsFiltres, erreurs);
+
+        String message = String.format(
+                "Import terminé: %d centres, %d formations (%d établissements filtrés, %d erreurs)",
+                centresCrees, formationsCrees, etablissementsFiltres, erreurs
+        );
+        return new ImportResult(centresCrees, formationsCrees, message);
     }
+
     
     /**
      * Vérifie si un établissement est pertinent pour l'import

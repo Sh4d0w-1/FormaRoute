@@ -257,11 +257,3 @@ _(A = Core/Infra — B = API/Métier)_
 - Tests d’intégration & scénarios
 
 ---
-
-Si tu veux, je peux aussi te générer :
-
-- un **diagramme d’architecture**,
-- un **Gantt complet**,
-- une **vision timeline jour par jour pour le datathon**.
-
-Dis-moi ce que tu veux.
