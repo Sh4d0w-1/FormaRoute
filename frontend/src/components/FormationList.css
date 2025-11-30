@@ -1,43 +1,151 @@
 .FormationList {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  max-height: 600px;
+  gap: var(--spacing-md);
+  flex: 1;
   overflow-y: auto;
-  padding-right: 0.5rem;
+  overflow-x: hidden;
+  padding-right: var(--spacing-sm);
+  min-height: 0;
 }
 
 .formation-card {
-  background: white;
-  padding: 1.5rem;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  background: linear-gradient(135deg, var(--bg-main) 0%, var(--bg-tertiary) 100%);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--border-color);
   cursor: pointer;
-  transition: all 0.3s;
-  border: 2px solid transparent;
+  transition: all var(--transition-smooth);
+  position: relative;
+  transform: scale(1);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+}
+
+.formation-card-content {
+  flex: 1;
+  min-width: 0;
 }
 
 .formation-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  border-color: #667eea;
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--primary-color);
+  border-width: 2px;
+  z-index: 10;
+  background: linear-gradient(135deg, var(--bg-main) 0%, #e0f2fe 100%);
+}
+
+/* Hover en mode sombre - garder le fond sombre */
+[data-theme="dark"] .formation-card:hover {
+  background: var(--bg-tertiary);
+  border-color: rgba(139, 92, 246, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.15), var(--shadow-lg);
 }
 
 .formation-card.selected {
-  border-color: #667eea;
-  background-color: #f8f9ff;
+  border-color: var(--primary-color);
+  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+  border-left: 5px solid var(--primary-color);
+  transform: scale(1.02);
+  box-shadow: var(--shadow-lg);
+  border-width: 2px;
+}
+
+/* Style pour le mode sombre */
+[data-theme="dark"] .formation-card.selected {
+  border-color: rgba(139, 92, 246, 0.4);
+  background: var(--bg-tertiary);
+  border-left: 5px solid rgba(139, 92, 246, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.2), var(--shadow-lg);
+}
+
+[data-theme="dark"] .formation-card.selected:hover {
+  background: var(--bg-tertiary);
+  border-color: rgba(139, 92, 246, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.3), var(--shadow-lg);
+}
+
+/* Focus au clavier pour les cartes en mode sombre */
+[data-theme="dark"] .formation-card:focus-visible {
+  outline: 2px solid rgba(139, 92, 246, 0.3);
+  outline-offset: 2px;
+  border-color: rgba(139, 92, 246, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.15), var(--shadow-md);
+}
+
+[data-theme="dark"] .formation-card.selected:focus-visible {
+  outline: 2px solid rgba(139, 92, 246, 0.4);
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.25), var(--shadow-lg);
+}
+
+.formation-card.in-comparison {
+  border-color: var(--primary-color);
+  border-left: 4px solid var(--primary-color);
+  background: rgba(82, 82, 82, 0.05);
+}
+
+.comparison-mode-indicator {
+  background: var(--primary-color);
+  color: white;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--spacing-md);
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.comparison-checkbox-container {
+  position: absolute;
+  top: var(--spacing-sm);
+  right: var(--spacing-sm);
+  z-index: 10;
+}
+
+.comparison-checkbox {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: var(--primary-color);
+}
+
+.formation-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
 }
 
 .formation-card h3 {
-  color: #333;
-  margin-bottom: 0.5rem;
-  font-size: 1.2rem;
+  color: var(--text-primary);
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  flex: 1;
+}
+
+.new-badge {
+  background: linear-gradient(135deg, var(--success-color) 0%, var(--info-color) 100%);
+  color: white;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-md);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
 }
 
 .formation-info {
-  color: #666;
-  margin-bottom: 1rem;
-  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-md);
+  font-size: 0.9rem;
 }
 
 .formation-details {
@@ -49,10 +157,11 @@
 }
 
 .detail-item {
-  color: #555;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--spacing-xs);
+  font-size: 0.85rem;
 }
 
 .formation-tags {
@@ -62,12 +171,25 @@
 }
 
 .tag {
-  background-color: #e8e9ff;
-  color: #667eea;
-  padding: 0.25rem 0.75rem;
-  border-radius: 12px;
-  font-size: 0.85rem;
-  font-weight: 500;
+  background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-main) 100%);
+  color: var(--text-primary);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 2px solid var(--accent-color);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all var(--transition-base);
+  box-shadow: var(--shadow-sm);
+}
+
+.tag:hover {
+  background: linear-gradient(135deg, var(--accent-color) 0%, var(--purple-color) 100%);
+  color: white;
+  border-color: var(--accent-color);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 ::-webkit-scrollbar {
@@ -75,16 +197,89 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 4px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #888;
-  border-radius: 4px;
+  background: var(--border-color);
+  border-radius: var(--radius-sm);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: var(--text-muted);
 }
 
+/* Empty state */
+.FormationList.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 2rem;
+}
+
+.empty-message {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* Bouton site web - Style badge arrondi avec icône externe */
+.formation-website-button {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--primary-color);
+  background: white;
+  color: var(--primary-color);
+  font-size: 1.1rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  position: relative;
+  transition: all 0.2s ease;
+  line-height: 1;
+  padding: 0;
+}
+
+.formation-website-button::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 6px solid var(--primary-color);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  right: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  transition: all 0.2s ease;
+}
+
+.formation-website-button:hover {
+  background: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
+  transform: scale(1.1);
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+}
+
+.formation-website-button:hover::after {
+  opacity: 1;
+  right: -12px;
+}
+
+.formation-website-button:active {
+  transform: scale(1.05);
+}
+
+.formation-website-button:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 2px;
+}

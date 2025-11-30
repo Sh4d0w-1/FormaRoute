@@ -1,26 +1,20 @@
 import React from 'react';
 import './FormationDetails.css';
+import { formatDistance, formatTime } from '../utils/formatters';
 
-function FormationDetails({ formation, alternatives }) {
-  const formatTime = (minutes) => {
-    if (!minutes) return 'N/A';
-    if (minutes < 60) return `${minutes}min`;
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    return mins > 0 ? `${hours}h${mins}` : `${hours}h`;
-  };
-
-  const formatDistance = (distance) => {
-    if (!distance) return 'N/A';
-    return distance < 1 
-      ? `${Math.round(distance * 1000)}m` 
-      : `${distance.toFixed(1)}km`;
-  };
+function FormationDetails({ formation, alternatives = [] }) {
+  if (!formation) {
+    return (
+      <div className="FormationDetails">
+        <p className="no-formation">Aucune formation sélectionnée</p>
+      </div>
+    );
+  }
 
   return (
     <div className="FormationDetails">
       <div className="formation-main">
-        <h2>{formation.intitule}</h2>
+        <h2>{formation.intitule || 'Formation sans titre'}</h2>
         <div className="formation-header">
           <div>
             <h3>{formation.centreNom}</h3>
