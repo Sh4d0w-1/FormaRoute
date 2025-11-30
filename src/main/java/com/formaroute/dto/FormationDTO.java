@@ -24,5 +24,6 @@ public class FormationDTO {
     private Double distance; // en km
     private Integer tempsTrajetVoiture; // en minutes
     private Boolean transportPublic;
+    private java.util.List<com.formaroute.model.AideMobilite> aidesMobilite; // Aides à la mobilité disponibles
 }
 

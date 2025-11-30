@@ -1,0 +1,70 @@
+spring:
+  application:
+    name: FormaRoute
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/formaroute
+    username: formaroute
+    password: formaroute
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+  
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none  # Ne pas créer les tables, Flyway s'en charge
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+  
+  profiles:
+    active: dev
+
+server:
+  port: 8081
+
+# OpenRouteService configuration
+openrouteservice:
+  api:
+    key: ${OPENROUTESERVICE_API_KEY:}
+    enabled: ${OPENROUTESERVICE_ENABLED:false}
+    timeout: 5000  # 5 secondes en millisecondes
+    base-url: https://api.openrouteservice.org/v2
+
+# Nominatim (Géocodage) configuration
+nominatim:
+  api:
+    base-url: https://nominatim.openstreetmap.org
+    timeout: 3000  # 3 secondes en millisecondes
+    rate-limit-delay: 1000  # 1 seconde entre les requêtes
+
+# Open Data Normandie configuration
+opendata:
+  api:
+    url: ${OPENDATA_API_URL:}
+    enabled: ${OPENDATA_ENABLED:false}
+    format: ${OPENDATA_FORMAT:ckan}  # ckan, siren, json
+    # Exemples d'URL pour Open Data Normandie :
+    # datanormandie.fr (format CKAN) : https://datanormandie.fr/api/3/action/datastore_search?resource_id=...
+    # data.gouv.fr avec filtre Normandie : https://www.data.gouv.fr/api/1/datasets/...
+
+# CORS
+cors:
+  allowed-origins: "*"
+
+# Logging
+logging:
+  level:
+    com.formaroute: INFO
+    org.springframework.web: INFO
+    org.hibernate: WARN
+    root: INFO
+

@@ -10,7 +10,7 @@ version = '1.0.0-SNAPSHOT'
 
 java {
     toolchain {
-        languageVersion = JavaVersion.VERSION_17
+        languageVersion = JavaLanguageVersion.of(17)
     }
 }
 
@@ -32,8 +32,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     
     // Database
-    runtimeOnly 'org.postgresql:postgresql'
-    runtimeOnly 'com.h2database:h2' // Pour les tests
+    implementation 'org.postgresql:postgresql'
+    testRuntimeOnly 'com.h2database:h2' // Uniquement pour les tests
     
     // API Documentation
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.3.0'
