@@ -2,7 +2,7 @@
 
 Application web qui aide les habitants des zones rurales normandes à trouver des formations professionnelles réellement accessibles, en tenant compte de leur localisation et de leur mobilité.
 
-## 🎯 Fonctionnalités du MVP
+## Fonctionnalités du MVP
 
 - **Recherche de formations** par mot-clé (intitulé, domaine, niveau)
 - **Géolocalisation** de l'utilisateur
@@ -14,9 +14,10 @@ Application web qui aide les habitants des zones rurales normandes à trouver de
   - Formations hybrides avec plus de distanciel
 - **Informations sur les aides à la mobilité** (Pass Mobilité, aides apprentis, etc.)
 
-## 🏗️ Architecture
+## Architecture
 
 ### Backend (Spring Boot)
+
 - **API REST** avec Spring Boot 3.2.0
 - **Base de données** : PostgreSQL (production/développement) / H2 (tests)
 - **Migrations** : Flyway pour la gestion du schéma
@@ -25,13 +26,15 @@ Application web qui aide les habitants des zones rurales normandes à trouver de
   - Nominatim pour le géocodage
 
 ### Frontend (React)
+
 - **React 18** avec Create React App
 - **Leaflet + OpenStreetMap** pour la carte interactive
 - **Axios** pour les appels API
 
-## 🚀 Démarrage rapide
+## Démarrage rapide
 
 ### Prérequis
+
 - Java 17+
 - Node.js 16+ et npm
 - PostgreSQL (pour la production/développement)
@@ -53,8 +56,23 @@ sudo -u postgres psql -c "ALTER USER formaroute WITH PASSWORD 'formaroute';"
 
 ### Backend
 
+#### Compilation
+
+##### Avec tests :
+
+```
+./gradlew clean build
+```
+
+##### Sans tests :
+
+```
+./gradlew clean build -x test
+```
+
+#### Lancer l'application
+
 ```bash
-# Lancer l'application
 ./gradlew bootRun
 ```
 
@@ -74,33 +92,39 @@ npm start
 
 Le frontend sera accessible sur `http://localhost:3000`
 
-## 📡 API REST
+## API REST
 
 ### Endpoints principaux
 
 #### Formations
+
 - `GET /api/formations?keyword=...` - Recherche de formations
 - `GET /api/formations/proches?latitude=...&longitude=...&keyword=...&radius=...` - Formations proches
 - `GET /api/alternatives?formationId=...&latitude=...&longitude=...` - Alternatives pour une formation
 
 #### Aides à la mobilité
+
 - `GET /api/aides-mobilite` - Liste des aides à la mobilité pour la Normandie
 - `GET /api/aides-mobilite?type=Pass Mobilité` - Filtrer par type
 
 #### Géocodage
+
 - `GET /api/geocode?adresse=...` - Géocoder une adresse
 - `GET /api/reverse-geocode?latitude=...&longitude=...` - Reverse géocodage
 
 #### Administration
+
 - `POST /api/admin/import/file?cheminFichier=...` - Importer des données depuis un fichier JSON/GeoJSON
 - `GET /api/admin/import/status` - Statut de l'import
 
 Voir [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md) pour la documentation complète.
 
-## 📊 Import de données
+## Import de données
 
 ### Données de test
+
 Le projet inclut des données de test dans `src/main/resources/db/migration/V2__Import_data.sql` :
+
 - 5 centres de formation en Normandie
 - 10 formations dans différents domaines
 
@@ -117,6 +141,7 @@ curl -X POST "http://localhost:8081/api/admin/import/file?cheminFichier=fr-en-an
 ```
 
 **Fichiers supportés :**
+
 - `fr-en-annuaire-education.json` - Format JSON simple
 - `fr-en-annuaire-education.geojson` - Format GeoJSON
 
@@ -137,7 +162,7 @@ spring:
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: none  # Flyway gère le schéma
+      ddl-auto: none # Flyway gère le schéma
   flyway:
     enabled: true
 ```
@@ -145,6 +170,7 @@ spring:
 ### Services externes
 
 #### OpenRouteService
+
 ```yaml
 openrouteservice:
   api:
@@ -157,6 +183,7 @@ openrouteservice:
 Obtenir une clé API : https://openrouteservice.org/
 
 #### Nominatim (Géocodage)
+
 ```yaml
 nominatim:
   api:
@@ -165,7 +192,7 @@ nominatim:
     rate-limit-delay: 1000
 ```
 
-## 📁 Structure du projet
+## Structure du projet
 
 ```
 FormaRoute/
@@ -208,28 +235,29 @@ FormaRoute/
 
 Les tests utilisent H2 en mémoire pour éviter de dépendre de PostgreSQL.
 
-## 📝 Migrations Flyway
+## Migrations Flyway
 
 Les migrations sont dans `src/main/resources/db/migration/` :
+
 - `V1__Initial_schema.sql` - Schéma initial (centres_formation, formations)
 - `V2__Import_data.sql` - Données de test
 - `V3__Create_aides_mobilite.sql` - Table et données des aides à la mobilité
 
-## 🐛 Dépannage
+## Dépannage
 
 Voir [docs/DEPANNAGE_IMPORT.md](docs/DEPANNAGE_IMPORT.md) pour les problèmes courants et leurs solutions.
 
-## 👥 Répartition des rôles
+## Répartition des rôles
 
 Voir [BACKEND_NEXT_STEPS.md](BACKEND_NEXT_STEPS.md) pour la répartition détaillée des tâches.
 
-## 📚 Documentation
+## Documentation
 
 - [API Endpoints](docs/API_ENDPOINTS.md) - Documentation complète de l'API
 - [Guide d'import](docs/GUIDE_IMPORT_ANNUAIRE_EDUCATION.md) - Comment importer les données
 - [Dépannage](docs/DEPANNAGE_IMPORT.md) - Résolution des problèmes courants
 
-## 🔮 Prochaines étapes
+## Prochaines étapes
 
 - [ ] Amélioration de l'UX/UI frontend
 - [ ] Authentification utilisateur
@@ -238,10 +266,10 @@ Voir [BACKEND_NEXT_STEPS.md](BACKEND_NEXT_STEPS.md) pour la répartition détail
 - [ ] Tests automatisés complets
 - [ ] Déploiement CI/CD
 
-## 📝 Licence
+## Licence
 
 Ce projet est développé dans le cadre d'un projet académique.
 
-## 🤝 Contribution
+## Contribution
 
 Voir [BACKEND_NEXT_STEPS.md](BACKEND_NEXT_STEPS.md) pour la répartition des rôles et les tâches à accomplir.
