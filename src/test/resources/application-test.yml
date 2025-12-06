@@ -1,22 +1,33 @@
 spring:
+  application:
+    name: FormaRoute-test
+
   datasource:
     url: jdbc:h2:mem:testdb
     driver-class-name: org.h2.Driver
     username: sa
-    password: 
-  
+    password:
+
   jpa:
     database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
       ddl-auto: create-drop
     show-sql: false
-  
+
   h2:
     console:
       enabled: false
+
+  # désactive le chargement automatique de schema.sql / data.sql en tests
+  sql:
+    init:
+      mode: never
+
+  # désactive Flyway en profil test (les migrations Postgres dégagent d’H2)
+  flyway:
+    enabled: false
 
 logging:
   level:
     root: WARN
     com.formaroute: INFO
-
