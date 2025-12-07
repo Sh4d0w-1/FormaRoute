@@ -1,0 +1,18 @@
+-- Migration : Import des données réelles - Aides à la mobilité
+-- 5 aides à la mobilité
+
+-- Nettoyer les données de test existantes
+TRUNCATE TABLE aides_mobilite CASCADE;
+
+-- Réinitialiser la séquence
+ALTER SEQUENCE aides_mobilite_id_seq RESTART WITH 1;
+
+-- Table: aides_mobilite
+-- 5 enregistrements
+
+INSERT INTO aides_mobilite (id, nom, description, url, type, region, actif, ordre_affichage) VALUES
+(1, 'Pass Mobilité - Région Normandie', 'Dispositif d''aide à la mobilité pour les jeunes et demandeurs d''emploi en Normandie. Aide financière pour les déplacements liés à la formation professionnelle.', 'https://www.normandie.fr/pass-mobilite', 'Pass Mobilité', 'Normandie', TRUE, 1),
+(2, 'Aide à la mobilité des apprentis', 'Dispositif spécifique pour les apprentis en Normandie. Prise en charge partielle des frais de transport pour se rendre en centre de formation.', 'https://www.normandie.fr/aide-mobilite-apprentis', 'Aide Apprenti', 'Normandie', TRUE, 2),
+(3, 'Forfait Mobilité Jeunes', 'Aide régionale pour les jeunes de 16 à 25 ans en formation professionnelle. Réduction sur les abonnements de transport.', 'https://www.normandie.fr/forfait-mobilite-jeunes', 'Dispositif Régional', 'Normandie', TRUE, 3),
+(4, 'Aide au Permis de Conduire', 'Dispositif d''aide financière pour passer le permis de conduire, condition d''accès à certaines formations en zone rurale.', 'https://www.normandie.fr/aide-permis-conduire', 'Dispositif Régional', 'Normandie', TRUE, 4),
+(5, 'Chèque Mobilité', 'Chèque mobilité pour les demandeurs d''emploi en formation. Utilisable pour les transports en commun ou covoiturage.', 'https://www.normandie.fr/cheque-mobilite', 'Dispositif Régional', 'Normandie', TRUE, 5);
