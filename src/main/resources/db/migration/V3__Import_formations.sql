@@ -1,8 +1,8 @@
 -- Migration : Import des données réelles - Formations
 -- 11727 formations
 
--- Nettoyer les données de test existantes
-TRUNCATE TABLE formations CASCADE;
+-- Nettoyer les données existantes (si présentes)
+DELETE FROM formations;
 
 -- Réinitialiser la séquence
 ALTER SEQUENCE formations_id_seq RESTART WITH 1;

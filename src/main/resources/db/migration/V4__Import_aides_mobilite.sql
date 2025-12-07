@@ -1,8 +1,8 @@
 -- Migration : Import des données réelles - Aides à la mobilité
 -- 5 aides à la mobilité
 
--- Nettoyer les données de test existantes
-TRUNCATE TABLE aides_mobilite CASCADE;
+-- Nettoyer les données existantes (si présentes)
+DELETE FROM aides_mobilite;
 
 -- Réinitialiser la séquence
 ALTER SEQUENCE aides_mobilite_id_seq RESTART WITH 1;

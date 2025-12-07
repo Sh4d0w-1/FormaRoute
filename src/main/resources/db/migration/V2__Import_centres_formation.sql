@@ -1,8 +1,8 @@
 -- Migration : Import des données réelles - Centres de formation
 -- 7103 centres de formation
 
--- Nettoyer les données de test existantes
-TRUNCATE TABLE centres_formation CASCADE;
+-- Nettoyer les données existantes (si présentes)
+DELETE FROM centres_formation;
 
 -- Réinitialiser la séquence
 ALTER SEQUENCE centres_formation_id_seq RESTART WITH 1;
