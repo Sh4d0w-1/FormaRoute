@@ -56,6 +56,18 @@ sudo -u postgres psql -c "ALTER USER formaroute WITH PASSWORD 'formaroute';"
 
 ### Backend
 
+## Lancer le backend en local
+
+### Créer la base PostgreSQL
+
+```bash
+sudo -u postgres psql
+\c postgres
+DROP DATABASE IF EXISTS formaroute;
+CREATE DATABASE formaroute OWNER formaroute;
+\q
+```
+
 #### Compilation
 
 ##### Avec tests :

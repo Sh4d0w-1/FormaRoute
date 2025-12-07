@@ -4,25 +4,13 @@
 -- IMPORTANT : Cette migration doit s'exécuter APRÈS V2 (centres_formation)
 -- car les formations référencent les centres via centre_id (clé étrangère)
 
--- Nettoyer les données existantes (si présentes)
-DO $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'formations') THEN
-        DELETE FROM formations;
-    END IF;
-END $$;
-
--- Réinitialiser la séquence
-DO $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'formations_id_seq') THEN
-        ALTER SEQUENCE formations_id_seq RESTART WITH 1;
-    END IF;
-END $$;
-
 -- Désactivation temporaire des contraintes pour permettre l'import
 -- (nécessaire car les centres peuvent ne pas être dans l'ordre)
-ALTER TABLE formations DROP CONSTRAINT IF EXISTS fk_centre;
+-- ALTER TABLE formations DROP CONSTRAINT IF EXISTS fk_centre;
+-- ALTER SEQUENCE formations_id_seq RESTART WITH 1;
+
+-- Désactivation temporaire des contraintes
+-- ALTER TABLE formations DROP CONSTRAINT IF EXISTS fk_centre;
 
 -- Table: formations
 -- 11727 enregistrements
@@ -11992,4 +11980,8 @@ INSERT INTO formations (id, intitule, domaine, niveau, centre_id, modalite, pour
 
 -- Réactivation des contraintes
 -- Réactivation des contraintes après l'import
-ALTER TABLE formations ADD CONSTRAINT fk_centre FOREIGN KEY (centre_id) REFERENCES centres_formation(id) ON DELETE CASCADE;
+-- ALTER TABLE formations ADD CONSTRAINT fk_centre FOREIGN KEY (centre_id) REFERENCES centres_formation(id) ON DELETE CASCADE;
+-- ALTER TABLE formations ADD CONSTRAINT fk_centre FOREIGN KEY (centre_id) REFERENCES centres_formation(id) ON DELETE CASCADE;
+
+-- Réactivation des contraintes
+-- ALTER TABLE formations ADD CONSTRAINT fk_centre FOREIGN KEY (centre_id) REFERENCES centres_formation(id) ON DELETE CASCADE;

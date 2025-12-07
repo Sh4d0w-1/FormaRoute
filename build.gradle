@@ -33,6 +33,7 @@ dependencies {
     
     // Database
     implementation 'org.postgresql:postgresql'
+    implementation 'org.flywaydb:flyway-core'
     testRuntimeOnly 'com.h2database:h2' // Uniquement pour les tests
     
     // API Documentation
