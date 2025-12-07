@@ -1,11 +1,24 @@
 -- Migration : Import des données réelles - Aides à la mobilité
 -- 5 aides à la mobilité
+--
+-- Cette migration peut s'exécuter indépendamment de V2 et V3
+-- car aides_mobilite n'a pas de dépendances
 
 -- Nettoyer les données existantes (si présentes)
-DELETE FROM aides_mobilite;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'aides_mobilite') THEN
+        DELETE FROM aides_mobilite;
+    END IF;
+END $$;
 
 -- Réinitialiser la séquence
-ALTER SEQUENCE aides_mobilite_id_seq RESTART WITH 1;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'aides_mobilite_id_seq') THEN
+        ALTER SEQUENCE aides_mobilite_id_seq RESTART WITH 1;
+    END IF;
+END $$;
 
 -- Table: aides_mobilite
 -- 5 enregistrements

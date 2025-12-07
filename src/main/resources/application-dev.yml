@@ -9,6 +9,10 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
 
 server:
   port: 8081
@@ -17,4 +21,5 @@ logging:
   level:
     com.formaroute: DEBUG
     org.springframework.web: DEBUG
+    org.flywaydb: DEBUG
 

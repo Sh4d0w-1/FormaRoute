@@ -1,11 +1,25 @@
 -- Migration : Import des données réelles - Centres de formation
 -- 7103 centres de formation
+-- 
+-- IMPORTANT : Cette migration doit s'exécuter AVANT V3 (formations)
+-- car les formations référencent les centres via centre_id
 
 -- Nettoyer les données existantes (si présentes)
-DELETE FROM centres_formation;
+-- Utilisation de DELETE au lieu de TRUNCATE pour éviter les erreurs si la table est vide
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'centres_formation') THEN
+        DELETE FROM centres_formation;
+    END IF;
+END $$;
 
--- Réinitialiser la séquence
-ALTER SEQUENCE centres_formation_id_seq RESTART WITH 1;
+-- Réinitialiser la séquence pour éviter les conflits d'ID
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'centres_formation_id_seq') THEN
+        ALTER SEQUENCE centres_formation_id_seq RESTART WITH 1;
+    END IF;
+END $$;
 
 -- Table: centres_formation
 -- 7103 enregistrements
