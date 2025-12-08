@@ -1,15 +1,15 @@
 .FormationDetails {
-  background: linear-gradient(135deg, var(--bg-main) 0%, var(--bg-tertiary) 100%);
+  background: var(--bg-main);
   padding: var(--spacing-lg);
-  border-radius: var(--radius-lg);
-  border: 2px solid var(--primary-color);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .formation-main h2 {
@@ -39,11 +39,11 @@
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: var(--spacing-md);
   padding: var(--spacing-lg);
-  background: linear-gradient(135deg, var(--bg-tertiary) 0%, #bae6fd 100%);
-  border-radius: var(--radius-lg);
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
   margin-bottom: var(--spacing-md);
-  border: 2px solid var(--primary-color);
-  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
 }
 
 .stat-item {
@@ -102,22 +102,18 @@
 
 .alternative-item {
   padding: var(--spacing-md);
-  background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-main) 100%);
+  background: var(--bg-tertiary);
   border-radius: var(--radius-md);
-  border: 2px solid var(--border-color);
-  border-left: 5px solid var(--primary-color);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--primary-color);
   transition: all var(--transition-smooth);
   cursor: pointer;
-  transform: scale(1);
-  box-shadow: var(--shadow-sm);
 }
 
 .alternative-item:hover {
   border-color: var(--primary-color);
-  transform: translateY(-3px) scale(1.01);
-  box-shadow: var(--shadow-lg);
-  background: linear-gradient(135deg, #e0f2fe 0%, var(--bg-main) 100%);
-  border-left-width: 6px;
+  box-shadow: var(--shadow-md);
+  background: var(--bg-main);
 }
 
 .alternative-item h4 {
