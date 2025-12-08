@@ -109,6 +109,25 @@ curl -X POST "http://localhost:8081/api/admin/import/file?cheminFichier=fr-en-an
 - ✅ GRETA (formation continue)
 - ✅ CFA, Lycées professionnels, Lycées des métiers
 
+### Migration V5 - Filtrage Normandie
+
+La migration `V5__Filtrer_normandie.sql` s'exécute automatiquement au démarrage de l'application et filtre les données pour ne conserver que les centres de formation et formations situés en Normandie.
+
+**Départements conservés :**
+- **14** = Calvados
+- **27** = Eure
+- **50** = Manche
+- **61** = Orne
+- **76** = Seine-Maritime
+
+**Fonctionnement :**
+1. Extraction du code postal depuis l'adresse des centres de formation
+2. Suppression des formations rattachées aux centres hors Normandie
+3. Suppression des centres de formation hors Normandie
+4. Les aides à la mobilité ne sont pas affectées (déjà filtrées pour la Normandie)
+
+Cette migration garantit que l'application ne retourne que des données pertinentes pour les utilisateurs normands.
+
 ## 🔧 Dépannage
 
 ### Erreur de connexion à PostgreSQL
@@ -148,5 +167,3 @@ psql -U formaroute -d formaroute -c "SELECT COUNT(*) FROM formations;"
 - Mohamed EL-BOUKHIARI
 
 ---
-
-Développé dans le cadre d'un projet académique.

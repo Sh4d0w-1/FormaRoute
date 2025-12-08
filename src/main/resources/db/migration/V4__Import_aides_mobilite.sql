@@ -13,10 +13,11 @@ BEGIN
 END $$;
 
 -- Réinitialiser la séquence
+-- Utilisation de setval au lieu de ALTER SEQUENCE pour éviter les problèmes de permissions
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'aides_mobilite_id_seq') THEN
-        ALTER SEQUENCE aides_mobilite_id_seq RESTART WITH 1;
+        PERFORM setval('aides_mobilite_id_seq', 1, false);
     END IF;
 END $$;
 

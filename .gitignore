@@ -66,3 +66,8 @@ DataBrut/fr-en-annuaire-education.json
 DataBrut/fr-en-annuaire-education.geojson
 DataBrut/*.json
 DataBrut/*.geojson
+
+# Exports volumineux : ignorer les CSV bruts, conserver les filtrés Normandie
+export_donnees/*.csv
+!export_donnees/filtre_normandie/
+!export_donnees/filtre_normandie/*.csv

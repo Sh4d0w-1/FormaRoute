@@ -14,10 +14,11 @@ BEGIN
 END $$;
 
 -- Réinitialiser la séquence pour éviter les conflits d'ID
+-- Utilisation de setval au lieu de ALTER SEQUENCE pour éviter les problèmes de permissions
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'centres_formation_id_seq') THEN
-        ALTER SEQUENCE centres_formation_id_seq RESTART WITH 1;
+        PERFORM setval('centres_formation_id_seq', 1, false);
     END IF;
 END $$;
 
