@@ -100,10 +100,12 @@ curl -X POST "http://localhost:8081/api/admin/import/file?cheminFichier=fr-en-an
 ```
 
 **Formats supportés :**
+
 - `fr-en-annuaire-education.json` - Format JSON simple
 - `fr-en-annuaire-education.geojson` - Format GeoJSON
 
 **Filtrage automatique :**
+
 - ✅ Établissements avec voie professionnelle
 - ✅ Établissements avec apprentissage
 - ✅ GRETA (formation continue)
@@ -114,6 +116,7 @@ curl -X POST "http://localhost:8081/api/admin/import/file?cheminFichier=fr-en-an
 La migration `V5__Filtrer_normandie.sql` s'exécute automatiquement au démarrage de l'application et filtre les données pour ne conserver que les centres de formation et formations situés en Normandie.
 
 **Départements conservés :**
+
 - **14** = Calvados
 - **27** = Eure
 - **50** = Manche
@@ -121,6 +124,7 @@ La migration `V5__Filtrer_normandie.sql` s'exécute automatiquement au démarrag
 - **76** = Seine-Maritime
 
 **Fonctionnement :**
+
 1. Extraction du code postal depuis l'adresse des centres de formation
 2. Suppression des formations rattachées aux centres hors Normandie
 3. Suppression des centres de formation hors Normandie
@@ -164,6 +168,6 @@ psql -U formaroute -d formaroute -c "SELECT COUNT(*) FROM formations;"
 
 - Hassan TOUAYOUCH
 - Amine SAIDI
-- Mohamed EL-BOUKHIARI
+- Mohamed EL BOUKHIARI
 
 ---
